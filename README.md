@@ -1,5 +1,31 @@
 # SOJO: A platform that makes music-therapist-patient interactions easier before, between, and after sessions.
 
+## Local setup
+
+1. Create and activate a virtual environment.
+2. Install dependencies:
+
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+3. Use the example environment file as a reference and export real values locally, or configure them in your hosting provider:
+
+   ```bash
+   cp .env.example .env
+   export SECRET_KEY="your-local-secret-key"
+   export DEBUG=True
+   ```
+
+4. Run the app:
+
+   ```bash
+   python manage.py migrate
+   python manage.py runserver
+   ```
+
+The repository intentionally does not track local IDE files, SQLite databases, or real secrets. Set production values such as `SECRET_KEY`, `DATABASE_URL`, Cloudinary credentials, and email credentials through your hosting provider's environment variables.
+
 ## Team
 
 ![image](https://github.com/chenyuan99/Music-Therapy-API/assets/25518100/3ca6646b-eee8-474e-a574-dd530d344190)

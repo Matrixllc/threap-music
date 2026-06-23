@@ -19,5 +19,15 @@ from django.core.mail import send_mail
 
 
 def send_test(request):
-    return HttpResponse(send_mail("SOJO Support Test", "test-body", 'support@sojoai.com', ['cysbc1999@gmail.com'],
-                                  auth_user="support@sojoai.com", auth_password="Lovelife099!", fail_silently=False))
+    if not settings.TEST_EMAIL_RECIPIENTS:
+        return HttpResponse("Set TEST_EMAIL_RECIPIENTS before sending a test email.", status=400)
+
+    return HttpResponse(send_mail(
+        "SOJO Support Test",
+        "test-body",
+        settings.DEFAULT_FROM_EMAIL,
+        settings.TEST_EMAIL_RECIPIENTS,
+        auth_user=settings.EMAIL_HOST_USER,
+        auth_password=settings.EMAIL_HOST_PASSWORD,
+        fail_silently=False,
+    ))

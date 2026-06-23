@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/4.1/ref/settings/
 import os
 import django_heroku
 import cloudinary
+import dj_database_url
 
 from pathlib import Path
 
@@ -22,21 +23,29 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/4.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-1e3^*@tzw_wx1-_g9a^yhklm+-jotva27k8c2aooo@4sdo7%_t'
+SECRET_KEY = os.environ.get("SECRET_KEY", "django-insecure-local-dev-key-change-me")
 
 cloudinary.config(
-    cloud_name="hq8x4kz7x",
-    api_key="966542976818381",
-    api_secret="RG481KhaHu4VZzhqj2gPLhUZR0Y",
+    cloud_name=os.environ.get("CLOUDINARY_CLOUD_NAME"),
+    api_key=os.environ.get("CLOUDINARY_API_KEY"),
+    api_secret=os.environ.get("CLOUDINARY_API_SECRET"),
     secure=True
 )
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get("DEBUG", "False").lower() in ("true", "1", "yes")
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+    if host.strip()
+]
 
-CSRF_TRUSTED_ORIGINS = ['https://sojoai.com', 'https://*.127.0.0.1']
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get("CSRF_TRUSTED_ORIGINS", "https://sojoai.com").split(",")
+    if origin.strip()
+]
 
 # Application definition
 
@@ -92,22 +101,11 @@ WSGI_APPLICATION = 'Music_Therapy_API.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/4.1/ref/settings/#databases
 
-# DATABASES = {
-#     'default': {
-#         'ENGINE': 'django.db.backends.sqlite3',
-#         'NAME': BASE_DIR / 'db.sqlite3',
-#     }
-# }
-
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'daojv8o34q3a95',
-        'USER': 'olqthjoopbooci',
-        'PASSWORD': 'b961d98493c514fd77ae961db38851f22eb4f940d5a458d70dee6b4e6a6c61d1',
-        'HOST': 'ec2-44-207-60-135.compute-1.amazonaws.com',
-        'PORT': '5432',
-    }
+    "default": dj_database_url.config(
+        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+        conn_max_age=600,
+    )
 }
 
 # Password validation
@@ -159,14 +157,19 @@ SECURE_REFERRER_POLICY = "no-referrer-when-downgrade"
 CRISPY_TEMPLATE_PACK = "bootstrap4"
 
 # Email Settings
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = 'smtp.office365.com'
-EMAIL_HOST_USER = 'support@sojoai.com'
-DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
-EMAIL_HOST_PASSWORD = 'riseworks'
-EMAIL_PORT = 587
-EMAIL_USE_SSL = False
-EMAIL_USE_TLS = True
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "smtp.office365.com")
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", EMAIL_HOST_USER)
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+EMAIL_USE_SSL = os.environ.get("EMAIL_USE_SSL", "False").lower() in ("true", "1", "yes")
+EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "True").lower() in ("true", "1", "yes")
+TEST_EMAIL_RECIPIENTS = [
+    email.strip()
+    for email in os.environ.get("TEST_EMAIL_RECIPIENTS", "").split(",")
+    if email.strip()
+]
 
 # Account Setting
 LOGOUT_REDIRECT_URL = "/"  # new
